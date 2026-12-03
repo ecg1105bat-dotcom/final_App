@@ -49,11 +49,17 @@ export class MonsterMockDataSource {
   }
 
   async insertCan(data: Omit<MonsterCan, 'id'>): Promise<MonsterCan> {
+
     const created: MonsterCan = {
       ...data,
       id: `m-${Date.now()}`,
     };
+
     this.cans = [created, ...this.cans];
     return created;
+  }
+
+  async removeCan(id: string): Promise<void> {
+    this.cans = this.cans.filter((item) => item.id !== id);
   }
 }

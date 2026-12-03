@@ -9,4 +9,5 @@ export interface MonsterCan {
   category: MonsterCategory;
   available: boolean;
   badgeEmoji: string;
+  imageUri?: string;
 }

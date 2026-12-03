@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { CartItem, OrderSummary } from '../../domain/entities/CartItem';
 import { colors } from '../theme/colors';
 
@@ -15,18 +15,23 @@ export const CartScreen: React.FC<Props> = ({
     summary,
     onChangeQty,
     onClearCart,
+
 }) => {
+
     const handleConfirmDemoOrder = () => {
+
         if (items.length === 0) return;
         Alert.alert(
             'Pedido registrado (ejemplo)',
             `Total a pagar: $${summary.total} MXN por ${summary.totalCans} lata(s).`,
             [{ text: 'Aceptar', onPress: onClearCart }]
+
         );
     };
 
     return (
         <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+
             <Text style={styles.title}>
 
                 Tu pedido de Monster
@@ -46,44 +51,71 @@ export const CartScreen: React.FC<Props> = ({
                         Tu carrito está vacío. Agrega latas desde el menú
 
                     </Text>
-                ) : (
 
+                ) : (
 
                     items.map(({ can, quantity }) => (
                         <View key={can.id} style={styles.itemRow}>
-                            <Text style={styles.emoji}>{can.badgeEmoji}</Text>
-                            <View style={styles.info}>
 
+                            <View style={styles.thumbBox}>
+                                {can.imageUri ? (
+
+                                    <Image
+                                        source={{ uri: can.imageUri }}
+                                        style={styles.thumbImg}
+                                        resizeMode="cover"
+                                    />
+
+                                ) : (
+
+                                    <Text style={styles.emoji}>{can.badgeEmoji}</Text>
+
+                                )}
+
+                            </View>
+
+                            <View style={styles.info}>
                                 <Text style={styles.itemName}>{can.name}</Text>
                                 <Text style={styles.itemMeta}>
+
                                     {can.volumeMl} ml · ${can.price} c/u
                                 </Text>
 
                             </View>
+
                             <View style={styles.qtyBox}>
+
                                 <TouchableOpacity onPress={() => onChangeQty(can.id, -1)} style={styles.qtyBtn}>
+
                                     <Text style={styles.qtySymbol}>
 
                                         -
 
                                     </Text>
-                                </TouchableOpacity>
-                                <Text style={styles.qtyNum}>{quantity}</Text>
-                                <TouchableOpacity onPress={() => onChangeQty(can.id, 1)} style={styles.qtyBtn}>
 
+                                </TouchableOpacity>
+
+                                <Text style={styles.qtyNum}>{quantity}</Text>
+
+                                <TouchableOpacity onPress={() => onChangeQty(can.id, 1)} style={styles.qtyBtn}>
                                     <Text style={styles.qtySymbol}>
 
                                         +
 
                                     </Text>
                                 </TouchableOpacity>
+
                             </View>
                         </View>
+
                     ))
+
                 )}
+
             </View>
 
             <View style={styles.card}>
+
                 <View style={styles.line}>
                     <Text style={styles.muted}>
 
@@ -92,7 +124,7 @@ export const CartScreen: React.FC<Props> = ({
                     </Text>
                     <Text style={styles.bold}>
 
-                        ${summary.subtotal}
+                        $ {summary.subtotal}
 
                     </Text>
                 </View>
@@ -102,7 +134,6 @@ export const CartScreen: React.FC<Props> = ({
                         Envío fijo (ejemplo)
 
                     </Text>
-
                     <Text style={styles.bold}>
 
                         ${summary.shippingFee}
@@ -112,24 +143,26 @@ export const CartScreen: React.FC<Props> = ({
 
                 <View style={styles.divider} />
                 <View style={styles.line}>
+
                     <Text style={styles.totalLabel}>
 
                         Total
 
                     </Text>
+
                     <Text style={styles.totalValue}>
 
                         ${summary.total}
 
                     </Text>
                 </View>
+
             </View>
 
             <TouchableOpacity
                 style={[styles.primaryBtn, items.length === 0 && { opacity: 0.45 }]}
                 disabled={items.length === 0}
                 onPress={handleConfirmDemoOrder}
-
             >
                 <Text style={styles.primaryText}>
 
@@ -139,33 +172,32 @@ export const CartScreen: React.FC<Props> = ({
 
             </TouchableOpacity>
         </ScrollView>
-
     );
 };
 
 const styles = StyleSheet.create({
 
-    screen: { 
-        flex: 1, 
-        backgroundColor: colors.cream 
+    screen: {
+        flex: 1,
+        backgroundColor: colors.cream
     },
 
-    content: { 
-        padding: 18, 
-        paddingBottom: 95 
+    content: {
+        padding: 18,
+        paddingBottom: 95
     },
 
-    title: { 
-        fontSize: 23, 
-        fontWeight: '900', 
-        color: colors.ink 
+    title: {
+        fontSize: 23,
+        fontWeight: '900', color:
+            colors.ink
     },
 
-    sub: { 
-        fontSize: 12, 
-        color: colors.muted, 
-        marginTop: 3, 
-        marginBottom: 14 
+    sub: {
+        fontSize: 12,
+        color: colors.muted,
+        marginTop: 3,
+        marginBottom: 14
     },
 
     card: {
@@ -177,11 +209,11 @@ const styles = StyleSheet.create({
         borderColor: '#efe7e4',
     },
 
-    empty: { 
-        color: colors.muted, 
-        fontSize: 13, 
+    empty: {
+        color: colors.muted,
+        fontSize: 13,
         textAlign: 'center',
-        paddingVertical: 16 
+        paddingVertical: 16
     },
 
     itemRow: {
@@ -192,31 +224,46 @@ const styles = StyleSheet.create({
         borderBottomColor: '#f3ece9',
     },
 
-    emoji: { 
-        fontSize: 28, 
-        marginRight: 10 
+    thumbBox: {
+        width: 48,
+        height: 48,
+        borderRadius: 11,
+        backgroundColor: colors.sand,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginRight: 10,
+        overflow: 'hidden',
     },
 
-    info: { 
-        flex: 1 
+    thumbImg: {
+        width: '100%',
+        height: '100%'
     },
 
-    itemName: { 
+    emoji: {
+        fontSize: 25
+    },
+
+    info: {
+        flex: 1
+    },
+
+    itemName: {
         fontWeight: '800',
-        fontSize: 13, 
-        color: colors.ink 
+        fontSize: 13, color:
+            colors.ink
     },
 
-    itemMeta: { 
-        fontSize: 11, 
-        color: colors.muted, 
-        marginTop: 2 
+    itemMeta: {
+        fontSize: 11,
+        color: colors.muted,
+        marginTop: 2
     },
 
-    qtyBox: { 
-        flexDirection: 'row', 
-        alignItems: 'center', 
-        gap: 8 
+    qtyBox: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8
     },
 
     qtyBtn: {
@@ -228,52 +275,53 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
 
-    qtySymbol: { 
-        fontWeight: '800', 
-        color: colors.wine, 
-        fontSize: 14 
+    qtySymbol: {
+        fontWeight: '800',
+        color: colors.wine,
+        fontSize: 14
     },
 
-    qtyNum: { 
-        fontWeight: '800', 
-        fontSize: 13, color: 
-        colors.ink, minWidth: 16, 
-        textAlign: 'center' 
+    qtyNum: {
+        fontWeight: '800',
+        fontSize: 13, color:
+            colors.ink, minWidth: 16,
+        textAlign: 'center'
     },
 
-    line: { 
-        flexDirection: 'row', 
-        justifyContent: 'space-between', 
-        marginVertical: 5 
+    line: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginVertical: 5
     },
 
-    muted: { 
-        color: colors.muted, 
-        fontSize: 13 
+    muted: {
+        color: colors.muted,
+        fontSize: 13
     },
 
-    bold: { 
-        color: colors.ink, 
-        fontWeight: '700', 
-        fontSize: 13 
+    bold: {
+        color: colors.ink,
+        fontWeight: '700',
+        fontSize: 13
     },
 
-    divider: { 
-        height: 1, 
-        backgroundColor: colors.line, 
-        marginVertical: 8 
+    divider: {
+        height: 1,
+        backgroundColor:
+            colors.line,
+        marginVertical: 8
     },
 
-    totalLabel: { 
-        fontSize: 15, 
-        fontWeight: '800', 
-        color: colors.ink 
+    totalLabel: {
+        fontSize: 15,
+        fontWeight: '800',
+        color: colors.ink
     },
 
-    totalValue: { 
-        fontSize: 16, 
-        fontWeight: '900', 
-        color: colors.wine 
+    totalValue: {
+        fontSize: 16,
+        fontWeight: '900',
+        color: colors.wine
     },
 
     primaryBtn: {
@@ -283,10 +331,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
 
-    primaryText: { 
-        color: colors.white, 
-        fontWeight: '800', 
-        fontSize: 14 
+    primaryText: {
+        color: colors.white,
+        fontWeight: '800',
+        fontSize: 14
     },
-    
+
 });

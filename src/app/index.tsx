@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MonsterMockDataSource } from '../data/datasources/MonsterMockDataSource';
 import { MonsterRepositoryImpl } from '../data/repositories/MonsterRepositoryImpl';
@@ -6,6 +6,7 @@ import { CartItem } from '../domain/entities/CartItem';
 import { MonsterCan } from '../domain/entities/MonsterCan';
 import { AddMonsterCanUseCase, NewMonsterCanInput } from '../domain/usecases/AddMonsterCanUseCase';
 import { CalculateOrderSummaryUseCase } from '../domain/usecases/CalculateOrderSummaryUseCase';
+import { DeleteMonsterCanUseCase } from '../domain/usecases/DeleteMonsterCanUseCase';
 import { GetMonsterCansUseCase } from '../domain/usecases/GetMonsterCansUseCase';
 import { AddCanScreen } from '../presentation/screems/AddCanScreen';
 import { CartScreen } from '../presentation/screems/CartScreen';
@@ -14,8 +15,8 @@ import { colors } from '../presentation/theme/colors';
 
 type ActiveTab = 'catalog' | 'add' | 'cart';
 
-export default function App() {
-  const { getCansUseCase, addCanUseCase, calcSummaryUseCase } = useMemo(() => {
+export default function IndexScreen() {
+  const { getCansUseCase, addCanUseCase, deleteCanUseCase, calcSummaryUseCase } = useMemo(() => {
 
     const ds = new MonsterMockDataSource();
 
@@ -23,7 +24,11 @@ export default function App() {
 
     return {
       getCansUseCase: new GetMonsterCansUseCase(repo),
+
       addCanUseCase: new AddMonsterCanUseCase(repo),
+
+      deleteCanUseCase: new DeleteMonsterCanUseCase(repo),
+
       calcSummaryUseCase: new CalculateOrderSummaryUseCase(),
     };
 
@@ -37,17 +42,17 @@ export default function App() {
   const [tab, setTab] = useState<ActiveTab>('catalog');
 
 
-  const loadCans = useCallback(async () => {
+  const loadCans = async () => {
 
     const list = await getCansUseCase.execute();
 
     setCans(list);
 
-  }, [getCansUseCase]);
+  };
 
   useEffect(() => {
     loadCans();
-  }, [loadCans]);
+  }, []);
 
   const handleAddToCart = (can: MonsterCan) => {
     setCart((prev) => {
@@ -76,6 +81,12 @@ export default function App() {
     await loadCans();
   };
 
+  const handleDeleteCan = async (canId: string) => {
+    await deleteCanUseCase.execute(canId);
+    setCart((prev) => prev.filter((item) => item.can.id !== canId));
+    await loadCans();
+  };
+
 
   const summary = useMemo(() => calcSummaryUseCase.execute(cart), [cart, calcSummaryUseCase]);
 
@@ -90,6 +101,7 @@ export default function App() {
             cans={cans}
             cartCount={summary.totalCans}
             onAddToCart={handleAddToCart}
+            onDeleteCan={handleDeleteCan}
             onOpenAddCan={() => setTab('add')}
             onOpenCart={() => setTab('cart')}
           />

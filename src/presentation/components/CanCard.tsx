@@ -1,25 +1,44 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MonsterCan } from '../../domain/entities/MonsterCan';
 import { colors } from '../theme/colors';
 
 interface Props {
     can: MonsterCan;
     onAdd: (can: MonsterCan) => void;
+    onDelete: (can: MonsterCan) => void;
 }
 
-export const CanCard: React.FC<Props> = ({ can, onAdd }) => {
+export const CanCard: React.FC<Props> = ({ can, onAdd, onDelete }) => {
     return (
         <View style={styles.card}>
-            <View style={styles.artBox}>
 
-                <Text style={styles.emoji}>{can.badgeEmoji}</Text>
+            <View style={styles.artBox}>
+                {can.imageUri ? (
+                    <Image source={{ uri: can.imageUri }} style={styles.canImage} resizeMode="cover" />
+
+                ) : (
+
+                    <Text style={styles.emoji}>{can.badgeEmoji}</Text>
+                )}
+
+                <TouchableOpacity onPress={() => onDelete(can)} style={styles.deleteBadge}>
+
+                    <Text style={styles.deleteText}>
+
+                        X
+
+                    </Text>
+                </TouchableOpacity>
+
                 <Text style={styles.mlTag}>{can.volumeMl}
 
                     ml
 
                 </Text>
+                
             </View>
+
             <Text style={styles.title} numberOfLines={1}>
 
                 {can.name}
@@ -33,13 +52,9 @@ export const CanCard: React.FC<Props> = ({ can, onAdd }) => {
             </Text>
 
             <View style={styles.footer}>
-                <Text style={styles.price}>
 
-                    ${can.price}
-
-                </Text>
+                <Text style={styles.price}>${can.price}</Text>
                 <TouchableOpacity onPress={() => onAdd(can)} style={styles.addBtn}>
-
                     <Text style={styles.addText}>
 
                         Agregar +
@@ -66,21 +81,45 @@ const styles = StyleSheet.create({
     artBox: {
         backgroundColor: colors.sand,
         borderRadius: 12,
-        height: 100,
+        height: 112,
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 9,
         position: 'relative',
+        overflow: 'hidden',
+    },
+
+    canImage: {
+        width: '100%',
+        height: '100%',
     },
 
     emoji: {
         fontSize: 44
     },
 
+    deleteBadge: {
+        position: 'absolute',
+        top: 7,
+        left: 7,
+        width: 22,
+        height: 22,
+        borderRadius: 11,
+        backgroundColor: 'rgba(40, 36, 38, 0.72)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    deleteText: {
+        color: colors.white,
+        fontSize: 11,
+        fontWeight: '800',
+    },
+
     mlTag: {
         position: 'absolute',
-        top: 8,
-        right: 8,
+        top: 7,
+        right: 7,
         fontSize: 10,
         fontWeight: '700',
         color: colors.wine,
@@ -93,14 +132,12 @@ const styles = StyleSheet.create({
     title: {
         fontWeight: '800',
         fontSize: 13, color:
-            colors.ink,
-        marginBottom: 3
+            colors.ink, marginBottom: 3
     },
 
     sub: {
-        fontSize: 11,
-        color: colors.muted,
-        minHeight: 28
+        fontSize: 11, color:
+            colors.muted, minHeight: 28
     },
 
     footer: {
@@ -112,8 +149,7 @@ const styles = StyleSheet.create({
 
     price: {
         fontSize: 15,
-        fontWeight: '800',
-        color: colors.wine
+        fontWeight: '800', color: colors.wine
     },
 
     addBtn: {
@@ -125,8 +161,8 @@ const styles = StyleSheet.create({
 
     addText: {
         fontSize: 11,
-        fontWeight: '800',
-        color: colors.wine
+        fontWeight: '800', color:
+            colors.wine
     },
 
 });

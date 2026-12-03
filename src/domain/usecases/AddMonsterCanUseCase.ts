@@ -9,6 +9,7 @@ export interface NewMonsterCanInput {
   category: MonsterCategory;
   available: boolean;
   badgeEmoji?: string;
+  imageUri?: string;
 }
 
 export class AddMonsterCanUseCase {
@@ -39,6 +40,7 @@ export class AddMonsterCanUseCase {
       category: input.category,
       available: input.available,
       badgeEmoji: input.badgeEmoji || '⚡',
+      imageUri: input.imageUri,
     });
   }
 }

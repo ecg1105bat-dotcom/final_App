@@ -2,6 +2,7 @@ import { MonsterCan } from '../../domain/entities/MonsterCan';
 import { MonsterRepository } from '../../domain/repositories/MonsterRepository';
 import { MonsterMockDataSource } from '../datasources/MonsterMockDataSource';
 
+
 export class MonsterRepositoryImpl implements MonsterRepository {
   constructor(private readonly dataSource: MonsterMockDataSource) {}
 
@@ -11,5 +12,9 @@ export class MonsterRepositoryImpl implements MonsterRepository {
 
   async addCan(can: Omit<MonsterCan, 'id'>): Promise<MonsterCan> {
     return this.dataSource.insertCan(can);
+  }
+
+  async deleteCan(id: string): Promise<void> {
+    return this.dataSource.removeCan(id);
   }
 }

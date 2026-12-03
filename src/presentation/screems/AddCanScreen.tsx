@@ -1,5 +1,6 @@
+import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from 'react-native';
 import { MonsterCategory } from '../../domain/entities/MonsterCan';
 import { NewMonsterCanInput } from '../../domain/usecases/AddMonsterCanUseCase';
 import { colors } from '../theme/colors';
@@ -23,10 +24,38 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
 
     const [category, setCategory] = useState<MonsterCategory>('Frutales');
 
+    const [imageUri, setImageUri] = useState<string | undefined>(undefined);
+
     const [saving, setSaving] = useState(false);
 
-    const handleSave = async () => {
+    const handlePickImage = async () => {
 
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted) {
+            Alert.alert(
+                'Permiso necesario',
+                'Activa el acceso a tu galería para seleccionar la imagen de la lata.'
+            );
+
+            return;
+        }
+
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            aspect: [1, 1],
+            quality: 0.8,
+
+        });
+
+        if (!result.canceled && result.assets.length > 0) {
+            setImageUri(result.assets[0].uri);
+
+        }
+
+    };
+
+    const handleSave = async () => {
         try {
             setSaving(true);
             await onSubmit({
@@ -37,24 +66,27 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
                 category,
                 available: true,
                 badgeEmoji: category === 'Ultra' ? '🤍' : category === 'Clásicas' ? '💚' : '⚡',
+                imageUri,
             });
+
             Alert.alert('Listo', 'La lata se agregó al catálogo.');
             onCancel();
 
         } catch (err) {
+
             const msg = err instanceof Error ? err.message : 'No se pudo guardar la lata.';
             Alert.alert('Revisa los datos', msg);
 
         } finally {
+
             setSaving(false);
         }
-
     };
 
     return (
         <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-            <TouchableOpacity onPress={onCancel}>
 
+            <TouchableOpacity onPress={onCancel}>
                 <Text style={styles.back}>
 
                     Volver al menú
@@ -62,13 +94,60 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
                 </Text>
 
             </TouchableOpacity>
+
             <Text style={styles.title}>
 
                 Registrar nueva lata
 
             </Text>
 
-            <Text style={styles.sub}>Agrega una presentación de Monster al catálogo.</Text>
+            <Text style={styles.sub}>
+
+                Agrega una presentación de Monster al catálogo
+
+            </Text>
+
+            <Text style={styles.label}>
+
+                Imagen de la lata (galería)
+
+            </Text>
+
+
+            <TouchableOpacity style={styles.imagePickerBox} onPress={handlePickImage}>
+                {imageUri ? (
+
+                    <Image source={{ uri: imageUri }} style={styles.previewImg} resizeMode="cover" />
+                ) : (
+
+                    <View style={styles.placeholderBox}>
+                        <Text style={styles.placeholderIcon}>
+
+                            icono
+
+                        </Text>
+                        <Text style={styles.placeholderText}>
+
+                            Toca para elegir foto
+
+                        </Text>
+                    </View>
+                )}
+
+            </TouchableOpacity>
+
+            {imageUri && (
+
+                <TouchableOpacity onPress={() => setImageUri(undefined)} style={styles.removeImgBtn}>
+
+                    <Text style={styles.removeImgText}>
+
+                        Quitar imagen seleccionada
+
+                    </Text>
+
+                </TouchableOpacity>
+            )}
 
             <Text style={styles.label}>
 
@@ -131,6 +210,7 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
 
             <View style={styles.catRow}>
                 {PICK_CATEGORIES.map((item) => {
+
                     const active = item === category;
 
                     return (
@@ -141,22 +221,22 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
                         >
                             <Text style={[styles.catText, active && styles.catTextActive]}>{item}</Text>
                         </TouchableOpacity>
+
                     );
                 })}
 
             </View>
+
 
             <TouchableOpacity
                 style={[styles.primaryBtn, saving && { opacity: 0.6 }]}
                 disabled={saving}
                 onPress={handleSave}
             >
-
                 <Text style={styles.primaryText}>
-
                     {saving ? 'Guardando...' : 'Guardar en catálogo'}
-
                 </Text>
+
             </TouchableOpacity>
 
         </ScrollView>
@@ -166,8 +246,7 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor:
-            colors.cream
+        backgroundColor: colors.cream
     },
 
     content: {
@@ -197,9 +276,54 @@ const styles = StyleSheet.create({
 
     label: {
         fontSize: 12,
-        fontWeight: '700', color:
-            colors.ink, marginTop: 10,
+        fontWeight: '700',
+        color: colors.ink,
+        marginTop: 10,
         marginBottom: 5
+    },
+
+    imagePickerBox: {
+        height: 155,
+        borderRadius: 16,
+        backgroundColor: colors.white,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor: colors.wine,
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    previewImg: {
+        width: '100%',
+        height: '100%'
+    },
+
+    placeholderBox: {
+        alignItems: 'center',
+        padding: 14
+    },
+
+    placeholderIcon: {
+        fontSize: 32,
+        marginBottom: 6
+    },
+
+    placeholderText: {
+        fontSize: 12,
+        fontWeight: '700',
+        color: colors.wine
+    },
+
+    removeImgBtn: {
+        alignSelf: 'flex-end',
+        marginTop: 6
+    },
+
+    removeImgText: {
+        fontSize: 11, color:
+            colors.wine,
+        fontWeight: '700'
     },
 
     input: {
@@ -216,8 +340,7 @@ const styles = StyleSheet.create({
     catRow: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        gap: 8,
-        marginTop: 6
+        gap: 8, marginTop: 6
     },
 
     catChip: {

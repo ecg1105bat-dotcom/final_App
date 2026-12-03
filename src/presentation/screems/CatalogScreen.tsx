@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MonsterCan } from '../../domain/entities/MonsterCan';
 import { CanCard } from '../components/CanCard';
 import { CategoryChips, CategoryFilter } from '../components/CategoryChips';
@@ -9,6 +9,7 @@ interface Props {
     cans: MonsterCan[];
     cartCount: number;
     onAddToCart: (can: MonsterCan) => void;
+    onDeleteCan: (canId: string) => void;
     onOpenAddCan: () => void;
     onOpenCart: () => void;
 }
@@ -19,6 +20,7 @@ export const CatalogScreen: React.FC<Props> = ({
     cans,
     cartCount,
     onAddToCart,
+    onDeleteCan,
     onOpenAddCan,
     onOpenCart,
 }) => {
@@ -30,6 +32,19 @@ export const CatalogScreen: React.FC<Props> = ({
 
         return cans.filter((c) => c.category === selectedCategory);
     }, [cans, selectedCategory]);
+
+    const confirmDelete = (can: MonsterCan) => {
+        Alert.alert(
+            'Eliminar del catalogo',
+            '¿Seguro que deseas eliminar "${can.name}" del catalogo?',
+            [ {text: 'Cancelar', style: 'cancel'},
+                {text: 'Eliminar',
+                    style: 'destructive',
+                    onPress: () => onDeleteCan(can.id),
+                },
+            ]
+        );
+    };
 
 
     return (
@@ -121,7 +136,11 @@ export const CatalogScreen: React.FC<Props> = ({
 
             <View style={styles.grid}>
                 {filteredCans.map((can) => (
-                    <CanCard key={can.id} can={can} onAdd={onAddToCart} />
+                    <CanCard 
+                    key={can.id} 
+                    can={can} 
+                    onAdd={onAddToCart} 
+                    onDelete={confirmDelete}/>
                 ))}
 
             </View>
