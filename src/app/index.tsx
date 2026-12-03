@@ -1,98 +1,180 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { MonsterMockDataSource } from '../data/datasources/MonsterMockDataSource';
+import { MonsterRepositoryImpl } from '../data/repositories/MonsterRepositoryImpl';
+import { CartItem } from '../domain/entities/CartItem';
+import { MonsterCan } from '../domain/entities/MonsterCan';
+import { AddMonsterCanUseCase, NewMonsterCanInput } from '../domain/usecases/AddMonsterCanUseCase';
+import { CalculateOrderSummaryUseCase } from '../domain/usecases/CalculateOrderSummaryUseCase';
+import { GetMonsterCansUseCase } from '../domain/usecases/GetMonsterCansUseCase';
+import { AddCanScreen } from '../presentation/screems/AddCanScreen';
+import { CartScreen } from '../presentation/screems/CartScreen';
+import { CatalogScreen } from '../presentation/screems/CatalogScreen';
+import { colors } from '../presentation/theme/colors';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+type ActiveTab = 'catalog' | 'add' | 'cart';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+export default function App() {
+  const { getCansUseCase, addCanUseCase, calcSummaryUseCase } = useMemo(() => {
+
+    const ds = new MonsterMockDataSource();
+
+    const repo = new MonsterRepositoryImpl(ds);
+
+    return {
+      getCansUseCase: new GetMonsterCansUseCase(repo),
+      addCanUseCase: new AddMonsterCanUseCase(repo),
+      calcSummaryUseCase: new CalculateOrderSummaryUseCase(),
+    };
+
+  }, []);
+
+
+  const [cans, setCans] = useState<MonsterCan[]>([]);
+
+  const [cart, setCart] = useState<CartItem[]>([]);
+
+  const [tab, setTab] = useState<ActiveTab>('catalog');
+
+
+  const loadCans = useCallback(async () => {
+
+    const list = await getCansUseCase.execute();
+
+    setCans(list);
+
+  }, [getCansUseCase]);
+
+  useEffect(() => {
+    loadCans();
+  }, [loadCans]);
+
+  const handleAddToCart = (can: MonsterCan) => {
+    setCart((prev) => {
+      const found = prev.find((i) => i.can.id === can.id);
+      if (found) {
+        return prev.map((i) =>
+          i.can.id === can.id ? { ...i, quantity: i.quantity + 1 } : i
+        );
+      }
+      return [...prev, { can, quantity: 1 }];
+    });
+  };
+
+  const handleChangeQty = (canId: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.can.id === canId ? { ...item, quantity: item.quantity + delta } : item
+        )
+        .filter((item) => item.quantity > 0)
     );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+  };
+
+  const handleAddCan = async (input: NewMonsterCanInput) => {
+    await addCanUseCase.execute(input);
+    await loadCans();
+  };
+
+
+  const summary = useMemo(() => calcSummaryUseCase.execute(cart), [cart, calcSummaryUseCase]);
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <SafeAreaView style={styles.root}>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <StatusBar barStyle="dark-content" />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+      <View style={styles.body}>
+        {tab === 'catalog' && (
+          <CatalogScreen
+            cans={cans}
+            cartCount={summary.totalCans}
+            onAddToCart={handleAddToCart}
+            onOpenAddCan={() => setTab('add')}
+            onOpenCart={() => setTab('cart')}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        )}
+
+        {tab === 'add' && (
+          <AddCanScreen onSubmit={handleAddCan} onCancel={() => setTab('catalog')} />
+        )}
+
+        {tab === 'cart' && (
+          <CartScreen
+            items={cart}
+            summary={summary}
+            onChangeQty={handleChangeQty}
+            onClearCart={() => setCart([])}
+          />
+
+        )}
+
+      </View>
+
+      <View style={styles.bottomNav}>
+        <TouchableOpacity onPress={() => setTab('catalog')}>
+
+          <Text style={[styles.navItem, tab === 'catalog' && styles.navActive]}>
+
+            Menú
+
+          </Text>
+
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setTab('add')}>
+
+          <Text style={[styles.navItem, tab === 'add' && styles.navActive]}>
+
+            + Lata
+
+          </Text>
+
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => setTab('cart')}>
+
+          <Text style={[styles.navItem, tab === 'cart' && styles.navActive]}>
+
+            Carrito ({summary.totalCans})
+
+          </Text>
+
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: colors.cream
+  },
+
+  body: {
+    flex: 1
+  },
+
+  bottomNav: {
+    height: 62,
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    justifyContent: 'space-around',
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+
+  navItem: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.muted
   },
-  title: {
-    textAlign: 'center',
+
+  navActive: {
+    color: colors.wine,
+    fontWeight: '800'
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+
 });
