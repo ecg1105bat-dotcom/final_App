@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View, } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, Platform, SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View, } from 'react-native';
 import { MonsterSupabaseDataSource } from '../data/datasources/MonsterSupabaseDataSource';
 import { AuthRepositoryImpl } from '../domain/repositories/AuthRepositoryImpl';
 import { MonsterRepositoryImpl } from '../data/repositories/MonsterRepositoryImpl';
@@ -23,14 +23,14 @@ export default function IndexScreen() {
   const useCases = useMemo(() => {
 
     const canDs = new MonsterSupabaseDataSource();
-    
+
     const canRepo = new MonsterRepositoryImpl(canDs);
 
     const authRepo = new AuthRepositoryImpl();
 
     return {
       getCansUseCase: new GetMonsterCansUseCase(canRepo),
-      
+
       addCanUseCase: new AddMonsterCanUseCase(canRepo),
 
       deleteCanUseCase: new DeleteMonsterCanUseCase(canRepo),
@@ -46,6 +46,7 @@ export default function IndexScreen() {
       signOutUseCase: new SignOutUseCase(authRepo),
 
     };
+
   }, []);
 
   const [cans, setCans] = useState<MonsterCan[]>([]);
@@ -54,10 +55,12 @@ export default function IndexScreen() {
 
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
 
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
   const [tab, setTab] = useState<ActiveTab>('catalog');
 
 
-  const loadCans = useCallback(async () => {
+  const loadCans = async () => {
     try {
       const list = await useCases.getCansUseCase.execute();
       setCans(list);
@@ -67,23 +70,26 @@ export default function IndexScreen() {
         err instanceof Error ? err.message : 'Verifica tu URL y API Key de Supabase.'
       );
     }
-  }, [useCases]);
-
-
-  const loadUser = useCallback(async () => {
-    try {
-      const user = await useCases.getCurrentUserUseCase.execute();
-      setCurrentUser(user);
-    } catch {
-      setCurrentUser(null);
-    }
-  }, [useCases]);
-
+  };
 
   useEffect(() => {
-    loadCans();
-    loadUser();
-  }, [loadCans, loadUser]);
+    (async () => {
+      try {
+        const user = await useCases.getCurrentUserUseCase.execute();
+        setCurrentUser(user);
+      } catch {
+        setCurrentUser(null);
+      } finally {
+        setCheckingAuth(false);
+      }
+    })();
+  }, [useCases]);
+
+  useEffect(() => {
+    if (currentUser) {
+      loadCans();
+    }
+  }, [currentUser]);
 
   const handleAddToCart = (can: MonsterCan) => {
     setCart((prev) => {
@@ -97,7 +103,6 @@ export default function IndexScreen() {
     });
   };
 
-
   const handleChangeQty = (canId: string, delta: number) => {
     setCart((prev) =>
       prev
@@ -107,7 +112,6 @@ export default function IndexScreen() {
         .filter((item) => item.quantity > 0)
     );
   };
-
 
   const handleAddCan = async (input: NewMonsterCanInput) => {
     await useCases.addCanUseCase.execute(input);
@@ -123,12 +127,14 @@ export default function IndexScreen() {
   const handleSignIn = async (email: string, password: string) => {
     const user = await useCases.signInUseCase.execute(email, password);
     setCurrentUser(user);
+    setTab('catalog');
   };
 
   const handleSignUp = async (email: string, password: string, avatarUri?: string) => {
     const res = await useCases.signUpUseCase.execute(email, password, avatarUri);
     if (res.user) {
       setCurrentUser(res.user);
+      setTab('catalog');
     }
     return { requiresEmailConfirmation: res.requiresEmailConfirmation };
   };
@@ -136,12 +142,40 @@ export default function IndexScreen() {
   const handleSignOut = async () => {
     await useCases.signOutUseCase.execute();
     setCurrentUser(null);
+    setCart([]);
+    setTab('catalog');
   };
 
   const summary = useMemo(
     () => useCases.calcSummaryUseCase.execute(cart),
     [cart, useCases]
   );
+
+  if (checkingAuth) {
+    return (
+      <SafeAreaView style={styles.loaderRoot}>
+        <StatusBar barStyle="dark-content" />
+
+        <ActivityIndicator size="large" color={colors.wine} />
+      </SafeAreaView>
+    );
+  }
+
+
+  if (!currentUser) {
+    return (
+      <SafeAreaView style={styles.root}>
+        <StatusBar barStyle="dark-content" />
+        <AuthScreen
+          currentUser={null}
+          onSignIn={handleSignIn}
+          onSignUp={handleSignUp}
+          onSignOut={handleSignOut}
+        />
+      </SafeAreaView>
+
+    );
+  }
 
   return (
     <SafeAreaView style={styles.root}>
@@ -158,12 +192,9 @@ export default function IndexScreen() {
             onOpenCart={() => setTab('cart')}
           />
         )}
-
-
         {tab === 'add' && (
           <AddCanScreen onSubmit={handleAddCan} onCancel={() => setTab('catalog')} />
         )}
-
         {tab === 'cart' && (
           <CartScreen
             items={cart}
@@ -172,7 +203,6 @@ export default function IndexScreen() {
             onClearCart={() => setCart([])}
           />
         )}
-
         {tab === 'auth' && (
           <AuthScreen
             currentUser={currentUser}
@@ -182,30 +212,31 @@ export default function IndexScreen() {
             onBackToMenu={() => setTab('catalog')}
           />
         )}
-
       </View>
 
       <View style={styles.bottomNav}>
         <TouchableOpacity onPress={() => setTab('catalog')}>
           <Text style={[styles.navItem, tab === 'catalog' && styles.navActive]}>
-            
+
             Menú
-            
-            </Text>
+
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => setTab('add')}>
           <Text style={[styles.navItem, tab === 'add' && styles.navActive]}>
-            
+
             + Lata
-            
-            </Text>
+
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => setTab('cart')}>
           <Text style={[styles.navItem, tab === 'cart' && styles.navActive]}>
 
+
             Carrito ({summary.totalCans})
+
 
           </Text>
         </TouchableOpacity>
@@ -213,7 +244,7 @@ export default function IndexScreen() {
         <TouchableOpacity onPress={() => setTab('auth')}>
           <Text style={[styles.navItem, tab === 'auth' && styles.navActive]}>
 
-            {currentUser ? 'Cuenta creada' : 'Login'}
+            Cuenta
 
           </Text>
         </TouchableOpacity>
@@ -223,14 +254,24 @@ export default function IndexScreen() {
   );
 }
 
+const androidTop = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
+
 const styles = StyleSheet.create({
-  root: { 
-    flex: 1, 
-    backgroundColor: colors.cream 
+  loaderRoot: {
+    flex: 1,
+    backgroundColor: colors.cream,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
-  body: { 
-    flex: 1 
+  root: {
+    flex: 1,
+    backgroundColor: colors.cream,
+    paddingTop: androidTop
+  },
+
+  body: {
+    flex: 1
   },
 
   bottomNav: {
@@ -243,15 +284,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
 
-  navItem: { 
-    fontSize: 12, 
-    fontWeight: '600', 
+  navItem: {
+    fontSize: 12,
+    fontWeight: '600',
     color: colors.muted
   },
 
-  navActive: { 
-    color: colors.wine, 
+  navActive: {
+    color: colors.wine,
     fontWeight: '800'
-   },
-   
+  },
+
 });

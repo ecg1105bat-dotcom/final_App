@@ -6,9 +6,6 @@ export interface AuthRepository {
   signUp(email: string, password: string, avatarUri?: string): Promise<{
     user: AuthUser | null;
     requiresEmailConfirmation: boolean;
-
   }>;
-
   signOut(): Promise<void>;
-  
 }

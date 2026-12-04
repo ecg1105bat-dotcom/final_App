@@ -1,5 +1,5 @@
 export interface AuthUser {
-    id: string;
-    email: string;
-    avatarUrl?: string;
+  id: string;
+  email: string;
+  avatarUrl?: string;
 }

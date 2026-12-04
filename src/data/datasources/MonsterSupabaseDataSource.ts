@@ -1,5 +1,4 @@
 import { MonsterCan, MonsterCategory } from '../../domain/entities/MonsterCan';
-
 import { supabase } from './supabaseClient';
 
 interface MonsterCanRow {
@@ -79,4 +78,3 @@ export class MonsterSupabaseDataSource {
     }
   }
 }
-
