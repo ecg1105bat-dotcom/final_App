@@ -1,10 +1,10 @@
 import { MonsterCan } from '../../domain/entities/MonsterCan';
 import { MonsterRepository } from '../../domain/repositories/MonsterRepository';
-import { MonsterMockDataSource } from '../datasources/MonsterMockDataSource';
+import { MonsterSupabaseDataSource } from '../datasources/MonsterSupabaseDataSource';
 
 
 export class MonsterRepositoryImpl implements MonsterRepository {
-  constructor(private readonly dataSource: MonsterMockDataSource) {}
+  constructor(private readonly dataSource: MonsterSupabaseDataSource) {}
 
   async getCans(): Promise<MonsterCan[]> {
     return this.dataSource.listCans();

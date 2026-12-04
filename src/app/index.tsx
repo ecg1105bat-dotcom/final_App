@@ -1,58 +1,89 @@
-import { useEffect, useMemo, useState } from 'react';
-import { SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { MonsterMockDataSource } from '../data/datasources/MonsterMockDataSource';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View, } from 'react-native';
+import { MonsterSupabaseDataSource } from '../data/datasources/MonsterSupabaseDataSource';
+import { AuthRepositoryImpl } from '../domain/repositories/AuthRepositoryImpl';
 import { MonsterRepositoryImpl } from '../data/repositories/MonsterRepositoryImpl';
+import { AuthUser } from '../domain/entities/AuthUser';
 import { CartItem } from '../domain/entities/CartItem';
 import { MonsterCan } from '../domain/entities/MonsterCan';
 import { AddMonsterCanUseCase, NewMonsterCanInput } from '../domain/usecases/AddMonsterCanUseCase';
+import { GetCurrentUserUseCase, SignInUseCase, SignOutUseCase, SignUpUseCase, } from '../domain/usecases/AuthUseCases';
 import { CalculateOrderSummaryUseCase } from '../domain/usecases/CalculateOrderSummaryUseCase';
 import { DeleteMonsterCanUseCase } from '../domain/usecases/DeleteMonsterCanUseCase';
 import { GetMonsterCansUseCase } from '../domain/usecases/GetMonsterCansUseCase';
 import { AddCanScreen } from '../presentation/screems/AddCanScreen';
+import { AuthScreen } from '../presentation/screems/AuthScreen';
 import { CartScreen } from '../presentation/screems/CartScreen';
 import { CatalogScreen } from '../presentation/screems/CatalogScreen';
 import { colors } from '../presentation/theme/colors';
 
-type ActiveTab = 'catalog' | 'add' | 'cart';
+type ActiveTab = 'catalog' | 'add' | 'cart' | 'auth';
 
 export default function IndexScreen() {
-  const { getCansUseCase, addCanUseCase, deleteCanUseCase, calcSummaryUseCase } = useMemo(() => {
+  const useCases = useMemo(() => {
 
-    const ds = new MonsterMockDataSource();
+    const canDs = new MonsterSupabaseDataSource();
+    
+    const canRepo = new MonsterRepositoryImpl(canDs);
 
-    const repo = new MonsterRepositoryImpl(ds);
+    const authRepo = new AuthRepositoryImpl();
 
     return {
-      getCansUseCase: new GetMonsterCansUseCase(repo),
+      getCansUseCase: new GetMonsterCansUseCase(canRepo),
+      
+      addCanUseCase: new AddMonsterCanUseCase(canRepo),
 
-      addCanUseCase: new AddMonsterCanUseCase(repo),
-
-      deleteCanUseCase: new DeleteMonsterCanUseCase(repo),
+      deleteCanUseCase: new DeleteMonsterCanUseCase(canRepo),
 
       calcSummaryUseCase: new CalculateOrderSummaryUseCase(),
+
+      getCurrentUserUseCase: new GetCurrentUserUseCase(authRepo),
+
+      signInUseCase: new SignInUseCase(authRepo),
+
+      signUpUseCase: new SignUpUseCase(authRepo),
+
+      signOutUseCase: new SignOutUseCase(authRepo),
+
     };
-
   }, []);
-
 
   const [cans, setCans] = useState<MonsterCan[]>([]);
 
   const [cart, setCart] = useState<CartItem[]>([]);
 
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+
   const [tab, setTab] = useState<ActiveTab>('catalog');
 
 
-  const loadCans = async () => {
+  const loadCans = useCallback(async () => {
+    try {
+      const list = await useCases.getCansUseCase.execute();
+      setCans(list);
+    } catch (err) {
+      Alert.alert(
+        'Conexión Supabase',
+        err instanceof Error ? err.message : 'Verifica tu URL y API Key de Supabase.'
+      );
+    }
+  }, [useCases]);
 
-    const list = await getCansUseCase.execute();
 
-    setCans(list);
+  const loadUser = useCallback(async () => {
+    try {
+      const user = await useCases.getCurrentUserUseCase.execute();
+      setCurrentUser(user);
+    } catch {
+      setCurrentUser(null);
+    }
+  }, [useCases]);
 
-  };
 
   useEffect(() => {
     loadCans();
-  }, []);
+    loadUser();
+  }, [loadCans, loadUser]);
 
   const handleAddToCart = (can: MonsterCan) => {
     setCart((prev) => {
@@ -66,6 +97,7 @@ export default function IndexScreen() {
     });
   };
 
+
   const handleChangeQty = (canId: string, delta: number) => {
     setCart((prev) =>
       prev
@@ -76,23 +108,43 @@ export default function IndexScreen() {
     );
   };
 
+
   const handleAddCan = async (input: NewMonsterCanInput) => {
-    await addCanUseCase.execute(input);
+    await useCases.addCanUseCase.execute(input);
     await loadCans();
   };
 
   const handleDeleteCan = async (canId: string) => {
-    await deleteCanUseCase.execute(canId);
+    await useCases.deleteCanUseCase.execute(canId);
     setCart((prev) => prev.filter((item) => item.can.id !== canId));
     await loadCans();
   };
 
+  const handleSignIn = async (email: string, password: string) => {
+    const user = await useCases.signInUseCase.execute(email, password);
+    setCurrentUser(user);
+  };
 
-  const summary = useMemo(() => calcSummaryUseCase.execute(cart), [cart, calcSummaryUseCase]);
+  const handleSignUp = async (email: string, password: string, avatarUri?: string) => {
+    const res = await useCases.signUpUseCase.execute(email, password, avatarUri);
+    if (res.user) {
+      setCurrentUser(res.user);
+    }
+    return { requiresEmailConfirmation: res.requiresEmailConfirmation };
+  };
+
+  const handleSignOut = async () => {
+    await useCases.signOutUseCase.execute();
+    setCurrentUser(null);
+  };
+
+  const summary = useMemo(
+    () => useCases.calcSummaryUseCase.execute(cart),
+    [cart, useCases]
+  );
 
   return (
     <SafeAreaView style={styles.root}>
-
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.body}>
@@ -105,8 +157,8 @@ export default function IndexScreen() {
             onOpenAddCan={() => setTab('add')}
             onOpenCart={() => setTab('cart')}
           />
-
         )}
+
 
         {tab === 'add' && (
           <AddCanScreen onSubmit={handleAddCan} onCancel={() => setTab('catalog')} />
@@ -119,53 +171,66 @@ export default function IndexScreen() {
             onChangeQty={handleChangeQty}
             onClearCart={() => setCart([])}
           />
+        )}
 
+        {tab === 'auth' && (
+          <AuthScreen
+            currentUser={currentUser}
+            onSignIn={handleSignIn}
+            onSignUp={handleSignUp}
+            onSignOut={handleSignOut}
+            onBackToMenu={() => setTab('catalog')}
+          />
         )}
 
       </View>
 
       <View style={styles.bottomNav}>
         <TouchableOpacity onPress={() => setTab('catalog')}>
-
           <Text style={[styles.navItem, tab === 'catalog' && styles.navActive]}>
-
+            
             Menú
-
-          </Text>
-
+            
+            </Text>
         </TouchableOpacity>
+
         <TouchableOpacity onPress={() => setTab('add')}>
-
           <Text style={[styles.navItem, tab === 'add' && styles.navActive]}>
-
+            
             + Lata
-
-          </Text>
-
+            
+            </Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => setTab('cart')}>
-
           <Text style={[styles.navItem, tab === 'cart' && styles.navActive]}>
 
             Carrito ({summary.totalCans})
 
           </Text>
+        </TouchableOpacity>
 
+        <TouchableOpacity onPress={() => setTab('auth')}>
+          <Text style={[styles.navItem, tab === 'auth' && styles.navActive]}>
+
+            {currentUser ? 'Cuenta creada' : 'Login'}
+
+          </Text>
         </TouchableOpacity>
       </View>
+
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.cream
+  root: { 
+    flex: 1, 
+    backgroundColor: colors.cream 
   },
 
-  body: {
-    flex: 1
+  body: { 
+    flex: 1 
   },
 
   bottomNav: {
@@ -178,15 +243,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
 
-  navItem: {
-    fontSize: 12,
-    fontWeight: '600',
+  navItem: { 
+    fontSize: 12, 
+    fontWeight: '600', 
     color: colors.muted
   },
 
-  navActive: {
-    color: colors.wine,
+  navActive: { 
+    color: colors.wine, 
     fontWeight: '800'
-  },
-
+   },
+   
 });
