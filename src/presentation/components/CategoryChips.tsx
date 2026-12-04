@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   },
 
   chip: {
-    backgroundColor: colors.white,
+    backgroundColor: 'white',
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 20,
@@ -50,18 +50,18 @@ const styles = StyleSheet.create({
   },
   
   chipActive: {
-    backgroundColor: colors.wine,
-    borderColor: colors.wine,
+    backgroundColor: '#1c8a47',
+    borderColor: 'white',
   },
 
-  label: { color: 
-    colors.wine, 
+  label: { 
+    color: '#111111', 
     fontWeight: '700', 
     fontSize: 12 
   },
 
   labelActive: { 
-    color: colors.white 
+    color: '#1a1a1a'
   },
   
 });

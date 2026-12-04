@@ -109,7 +109,7 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
 
             <Text style={styles.label}>
 
-                Imagen de la lata (galería)
+                Imagen de la lata 
 
             </Text>
 
@@ -123,7 +123,7 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
                     <View style={styles.placeholderBox}>
                         <Text style={styles.placeholderIcon}>
 
-                            icono
+                            +
 
                         </Text>
                         <Text style={styles.placeholderText}>
@@ -219,7 +219,11 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
                             onPress={() => setCategory(item)}
                             style={[styles.catChip, active && styles.catChipActive]}
                         >
-                            <Text style={[styles.catText, active && styles.catTextActive]}>{item}</Text>
+                            <Text style={[styles.catText, active && styles.catTextActive]}>
+                                
+                                {item}
+                                
+                                </Text>
                         </TouchableOpacity>
 
                     );
@@ -246,7 +250,7 @@ export const AddCanScreen: React.FC<Props> = ({ onSubmit, onCancel }) => {
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor: colors.cream
+        backgroundColor:'black'
     },
 
     content: {
@@ -255,7 +259,7 @@ const styles = StyleSheet.create({
     },
 
     back: {
-        color: colors.wine,
+        color: '#bcbec2',
         fontWeight: '700',
         fontSize: 13
     },
@@ -263,13 +267,13 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 23,
         fontWeight: '900',
-        color: colors.ink,
+        color: '#95D600',
         marginTop: 10
     },
 
     sub: {
         fontSize: 12,
-        color: colors.muted,
+        color: '#bcbec2',
         marginTop: 3,
         marginBottom: 14
     },
@@ -277,7 +281,7 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 12,
         fontWeight: '700',
-        color: colors.ink,
+        color: 'white',
         marginTop: 10,
         marginBottom: 5
     },
@@ -285,10 +289,10 @@ const styles = StyleSheet.create({
     imagePickerBox: {
         height: 155,
         borderRadius: 16,
-        backgroundColor: colors.white,
-        borderWidth: 1,
+        backgroundColor: 'white',
+        borderWidth: 3,
         borderStyle: 'dashed',
-        borderColor: colors.wine,
+        borderColor: '#95D600',
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
@@ -301,18 +305,20 @@ const styles = StyleSheet.create({
 
     placeholderBox: {
         alignItems: 'center',
-        padding: 14
+        padding: 14,
+        borderColor: '#95D600'
     },
 
     placeholderIcon: {
         fontSize: 32,
-        marginBottom: 6
+        marginBottom: 6,
+        color: '#42a008'
     },
 
     placeholderText: {
         fontSize: 12,
         fontWeight: '700',
-        color: colors.wine
+        color: '#42a008'
     },
 
     removeImgBtn: {
@@ -321,18 +327,18 @@ const styles = StyleSheet.create({
     },
 
     removeImgText: {
-        fontSize: 11, color:
-            colors.wine,
+        fontSize: 13, 
+        color: '#95D600',
         fontWeight: '700'
     },
 
     input: {
-        backgroundColor: colors.white,
+        backgroundColor: 'white',
         borderRadius: 12,
         paddingHorizontal: 13,
         paddingVertical: 11,
-        borderWidth: 1,
-        borderColor: colors.line,
+        borderWidth: 2,
+        borderColor:'#95D600',
         fontSize: 13,
         color: colors.ink,
     },
@@ -344,7 +350,7 @@ const styles = StyleSheet.create({
     },
 
     catChip: {
-        backgroundColor: colors.white,
+        backgroundColor: 'white',
         borderWidth: 1,
         borderColor: colors.line,
         borderRadius: 18,
@@ -353,12 +359,12 @@ const styles = StyleSheet.create({
     },
 
     catChipActive: {
-        backgroundColor: colors.wine,
-        borderColor: colors.wine
+        backgroundColor: '#1c8a47',
+        borderColor: 'white'
     },
 
     catText: {
-        color: colors.wine,
+        color: 'black',
         fontWeight: '700',
         fontSize: 12
     },
@@ -368,7 +374,7 @@ const styles = StyleSheet.create({
     },
 
     primaryBtn: {
-        backgroundColor: colors.wine,
+        backgroundColor: '#e580c1',
         borderRadius: 12,
         paddingVertical: 14,
         alignItems: 'center',
@@ -376,7 +382,7 @@ const styles = StyleSheet.create({
     },
 
     primaryText: {
-        color: colors.white,
+        color: 'white',
         fontWeight: '800',
         fontSize: 14
     },

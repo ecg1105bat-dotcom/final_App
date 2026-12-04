@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
 
     screen: {
         flex: 1,
-        backgroundColor: colors.cream
+        backgroundColor: 'black'
     },
 
     content: {
@@ -189,28 +189,28 @@ const styles = StyleSheet.create({
 
     title: {
         fontSize: 23,
-        fontWeight: '900', color:
-            colors.ink
+        fontWeight: '900', 
+        color: '#95D600'
     },
 
     sub: {
         fontSize: 12,
-        color: colors.muted,
+        color: '#bcbec2',
         marginTop: 3,
         marginBottom: 14
     },
 
     card: {
-        backgroundColor: colors.white,
+        backgroundColor: 'white',
         borderRadius: 16,
         padding: 15,
         marginBottom: 14,
-        borderWidth: 1,
-        borderColor: '#efe7e4',
+        borderWidth: 2,
+        borderColor: '#95D600',
     },
 
     empty: {
-        color: colors.muted,
+        color: 'black',
         fontSize: 13,
         textAlign: 'center',
         paddingVertical: 16
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 8,
         borderBottomWidth: 1,
-        borderBottomColor: '#f3ece9',
+        borderBottomColor: 'pink',
     },
 
     thumbBox: {
@@ -283,8 +283,9 @@ const styles = StyleSheet.create({
 
     qtyNum: {
         fontWeight: '800',
-        fontSize: 13, color:
-            colors.ink, minWidth: 16,
+        fontSize: 13, 
+        color: 'black', 
+        minWidth: 16,
         textAlign: 'center'
     },
 
@@ -300,32 +301,31 @@ const styles = StyleSheet.create({
     },
 
     bold: {
-        color: colors.ink,
+        color: 'black',
         fontWeight: '700',
         fontSize: 13
     },
 
     divider: {
         height: 1,
-        backgroundColor:
-            colors.line,
+        backgroundColor: 'pink',
         marginVertical: 8
     },
 
     totalLabel: {
         fontSize: 15,
         fontWeight: '800',
-        color: colors.ink
+        color: 'black'
     },
 
     totalValue: {
         fontSize: 16,
         fontWeight: '900',
-        color: colors.wine
+        color: '#95D600'
     },
 
     primaryBtn: {
-        backgroundColor: colors.wine,
+        backgroundColor: '#e580c1',
         borderRadius: 12,
         paddingVertical: 14,
         alignItems: 'center',

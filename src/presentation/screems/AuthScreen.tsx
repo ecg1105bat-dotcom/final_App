@@ -115,7 +115,7 @@ export const AuthScreen: React.FC<Props> = ({
 
             <Text style={styles.brand}>
 
-                MONSTER DEPOT
+                MONSTER ENERGY
 
             </Text>
             <Text style={styles.title}>
