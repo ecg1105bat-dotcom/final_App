@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, SafeAreaView, StatusBar, StyleSheet, Text, TouchableOpacity, View, } from 'react-native';
 import { MonsterSupabaseDataSource } from '../data/datasources/MonsterSupabaseDataSource';
-import { AuthRepositoryImpl } from '../domain/repositories/AuthRepositoryImpl';
 import { MonsterRepositoryImpl } from '../data/repositories/MonsterRepositoryImpl';
 import { AuthUser } from '../domain/entities/AuthUser';
 import { CartItem } from '../domain/entities/CartItem';
 import { MonsterCan } from '../domain/entities/MonsterCan';
+import { AuthRepositoryImpl } from '../domain/repositories/AuthRepositoryImpl';
 import { AddMonsterCanUseCase, NewMonsterCanInput } from '../domain/usecases/AddMonsterCanUseCase';
 import { GetCurrentUserUseCase, SignInUseCase, SignOutUseCase, SignUpUseCase, } from '../domain/usecases/AuthUseCases';
 import { CalculateOrderSummaryUseCase } from '../domain/usecases/CalculateOrderSummaryUseCase';
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
 
   bottomNav: {
     height: 62,
-    backgroundColor: colors.white,
+    backgroundColor: '#00A03B',
     borderTopWidth: 1,
     borderTopColor: colors.line,
     flexDirection: 'row',
@@ -287,11 +287,11 @@ const styles = StyleSheet.create({
   navItem: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.muted
+    color: 'white'
   },
 
   navActive: {
-    color: colors.wine,
+    color: 'white',
     fontWeight: '800'
   },
 

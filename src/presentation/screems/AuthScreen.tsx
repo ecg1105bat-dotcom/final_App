@@ -202,9 +202,9 @@ export const AuthScreen: React.FC<Props> = ({
                     </View>
 
 
-                    <Text style={styles.label}
-
-                    >Correo electrónico *
+                    <Text style={styles.label}>
+                        
+                        Correo electrónico *
 
                     </Text>
                     <TextInput
@@ -270,7 +270,7 @@ const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) + 1
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor: colors.cream
+        backgroundColor: 'black'
     },
 
     content: {
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     },
 
     back: {
-        color: colors.wine,
+        color: 'white',
         fontWeight: '700',
         fontSize: 13
     },
@@ -293,30 +293,30 @@ const styles = StyleSheet.create({
         fontSize: 12,
         fontWeight: '900',
         letterSpacing: 1.4,
-        color: colors.wine,
+        color: 'white',
         marginBottom: 4,
     },
 
     title: {
         fontSize: 25,
         fontWeight: '900',
-        color: colors.ink
+        color: '#95D600'
     },
 
     sub: {
         fontSize: 12,
-        color: colors.muted,
+        color: 'white',
         marginTop: 4,
         marginBottom: 16
     },
 
     sessionCard: {
-        backgroundColor: colors.white,
+        backgroundColor: 'white',
         borderRadius: 16,
         padding: 16,
         marginBottom: 14,
-        borderWidth: 1,
-        borderColor: colors.line,
+        borderWidth: 3,
+        borderColor: '#95D600',
     },
 
     sessionRow: {
@@ -329,7 +329,8 @@ const styles = StyleSheet.create({
     sessionAvatar: {
         width: 54,
         height: 54,
-        borderRadius: 27
+        borderRadius: 27,
+        backgroundColor: colors.sand
     },
 
     sessionAvatarPlaceholder: {
@@ -361,21 +362,21 @@ const styles = StyleSheet.create({
     },
 
     outlineBtn: {
-        borderWidth: 1,
-        borderColor: colors.wine,
+        borderWidth: 2,
+        borderColor: '#95D600',
         borderRadius: 10,
         paddingVertical: 11,
         alignItems: 'center',
     },
 
     outlineText: {
-        color: colors.wine,
+        color: '#95D600',
         fontWeight: '800',
         fontSize: 13
     },
 
     card: {
-        backgroundColor: colors.white,
+        backgroundColor: 'black',
         borderRadius: 16,
         padding: 16,
         borderWidth: 1,
@@ -385,7 +386,7 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 12,
         fontWeight: '700',
-        color: colors.ink,
+        color: '#95D600',
         marginTop: 10,
         marginBottom: 5
     },
@@ -398,10 +399,10 @@ const styles = StyleSheet.create({
     avatarCircle: {
         width: 88,
         height: 88,
-        borderRadius: 44,
-        backgroundColor: colors.sand,
+        borderRadius: 50,
+        backgroundColor: '#95D600',
         borderWidth: 1.5,
-        borderColor: colors.wine,
+        borderColor: 'white',
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
@@ -416,11 +417,11 @@ const styles = StyleSheet.create({
     avatarPlus: {
         fontSize: 32,
         fontWeight: '700',
-        color: colors.wine
+        color: 'white'
     },
 
     pickLink: {
-        color: colors.wine,
+        color: 'white',
         fontWeight: '800',
         fontSize: 12
     },
@@ -430,8 +431,8 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         paddingHorizontal: 13,
         paddingVertical: 11,
-        borderWidth: 1,
-        borderColor: colors.line,
+        borderWidth: 3,
+        borderColor: '#95D600',
         fontSize: 13,
         color: colors.ink,
     },
@@ -444,30 +445,30 @@ const styles = StyleSheet.create({
 
     primaryBtn: {
         flex: 1,
-        backgroundColor: colors.wine,
+        backgroundColor: 'pink',
         borderRadius: 12,
         paddingVertical: 13,
         alignItems: 'center',
     },
 
     primaryText: {
-        color: colors.white,
+        color: 'black',
         fontWeight: '800',
         fontSize: 13
     },
 
     secondaryBtn: {
         flex: 1,
-        backgroundColor: colors.sand,
-        borderWidth: 1,
-        borderColor: colors.wine,
+        backgroundColor: 'white',
+        borderWidth: 3,
+        borderColor: '#95C600',
         borderRadius: 12,
         paddingVertical: 13,
         alignItems: 'center',
     },
 
     secondaryText: {
-        color: colors.wine,
+        color: 'black',
         fontWeight: '800',
         fontSize: 13
     },

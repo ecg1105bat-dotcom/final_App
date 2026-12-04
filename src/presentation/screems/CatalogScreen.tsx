@@ -54,7 +54,7 @@ export const CatalogScreen: React.FC<Props> = ({
                 <View>
                     <Text style={styles.logo}>
 
-                        MONSTER DEPOT
+                        MONSTER ENERGY
 
                     </Text>
 
@@ -65,6 +65,7 @@ export const CatalogScreen: React.FC<Props> = ({
                     </Text>
 
                 </View>
+
                 <TouchableOpacity style={styles.pill} onPress={onOpenCart}>
                     <Text style={styles.pillText}>
 
@@ -79,7 +80,7 @@ export const CatalogScreen: React.FC<Props> = ({
                 <View style={styles.heroText}>
                     <Text style={styles.heroTitle}>
 
-                        Energía fría,{'\n'}a tu puerta
+                        Energía bien fría,{'\n'}a tu puerta
 
                     </Text>
 
@@ -151,8 +152,7 @@ export const CatalogScreen: React.FC<Props> = ({
 const styles = StyleSheet.create({
     screen: {
         flex: 1,
-        backgroundColor:
-            colors.cream
+        backgroundColor: 'black'
     },
 
     content: {
@@ -170,13 +170,13 @@ const styles = StyleSheet.create({
     logo: {
         fontSize: 21,
         fontWeight: '900',
-        color: colors.wine,
+        color: 'white',
         letterSpacing: -0.5
     },
 
     subhead: {
         fontSize: 11,
-        color: colors.muted,
+        color: 'white',
         marginTop: 2
     },
 
@@ -185,18 +185,18 @@ const styles = StyleSheet.create({
         paddingHorizontal: 13,
         paddingVertical: 8,
         borderRadius: 20,
-        borderWidth: 1,
-        borderColor: colors.line,
+        borderWidth: 3,
+        borderColor: '#95D600',
     },
 
     pillText: {
-        color: colors.wine,
+        color: 'black',
         fontWeight: '700',
         fontSize: 12
     },
 
     hero: {
-        backgroundColor: colors.wine,
+        backgroundColor: '#267D39',
         borderRadius: 22,
         padding: 18,
         flexDirection: 'row',
@@ -211,28 +211,29 @@ const styles = StyleSheet.create({
     },
 
     heroTitle: {
-        color: colors.white,
+        color: 'white',
         fontSize: 23,
         fontWeight: '900',
         lineHeight: 27
     },
 
     heroSub: {
-        color: '#f6dce4',
-        fontSize: 12, marginTop: 6
+        color: 'white',
+        fontSize: 13, 
+        marginTop: 6
     },
 
     heroBtn: {
-        backgroundColor: colors.white,
+        backgroundColor: 'white',
         alignSelf: 'flex-start',
         paddingHorizontal: 14,
         paddingVertical: 9,
-        borderRadius: 10,
+        borderRadius: 13,
         marginTop: 12,
     },
 
     heroBtnText: {
-        color: colors.wine,
+        color: 'black',
         fontWeight: '800',
         fontSize: 12
     },
@@ -244,7 +245,7 @@ const styles = StyleSheet.create({
     sectionTitle: {
         fontSize: 17,
         fontWeight: '800',
-        color: colors.ink
+        color: 'white'
     },
 
     rowHeader: {
@@ -256,8 +257,8 @@ const styles = StyleSheet.create({
     },
 
     tiny: {
-        fontSize: 11,
-        color: colors.muted
+        fontSize: 15,
+        color: 'white'
     },
 
     grid: {

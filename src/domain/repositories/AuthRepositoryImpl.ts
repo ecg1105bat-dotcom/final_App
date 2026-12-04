@@ -1,6 +1,42 @@
+import * as FileSystem from 'expo-file-system/legacy';
 import { supabase } from '../../data/datasources/supabaseClient';
 import { AuthUser } from '../entities/AuthUser';
 import { AuthRepository } from './AuthRepository';
+
+function base64ToArrayBuffer(base64: string): ArrayBuffer {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+  const clean = base64.replace(/[^A-Za-z0-9+/=]/g, '');
+
+  const len = clean.length;
+
+  let bufferLength = (len * 3) / 4;
+  if (clean[len - 1] === '=') bufferLength--;
+  if (clean[len - 2] === '=') bufferLength--;
+
+  const bytes = new Uint8Array(bufferLength);
+  let p = 0;
+
+  for (let i = 0; i < len; i += 4) {
+    const e1 = chars.indexOf(clean[i]);
+
+    const e2 = chars.indexOf(clean[i + 1]);
+
+    const e3 = chars.indexOf(clean[i + 2]);
+
+    const e4 = chars.indexOf(clean[i + 3]);
+
+    bytes[p++] = (e1 << 2) | (e2 >> 4);
+    if (e3 !== 64 && clean[i + 2] !== '=') {
+      bytes[p++] = ((e2 & 15) << 4) | (e3 >> 2);
+    }
+    if (e4 !== 64 && clean[i + 3] !== '=') {
+      bytes[p++] = ((e3 & 3) << 6) | e4;
+    }
+  }
+
+  return bytes.buffer;
+}
 
 export class AuthRepositoryImpl implements AuthRepository {
   private mapUser(user: {
@@ -23,17 +59,23 @@ export class AuthRepositoryImpl implements AuthRepository {
   private async uploadAvatarIfNeeded(uri?: string): Promise<string | undefined> {
     if (!uri) return undefined;
 
-    const response = await fetch(uri);
-    const arrayBuffer = await response.arrayBuffer();
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    const arrayBuffer = base64ToArrayBuffer(base64);
+
     const extMatch = uri.split('.').pop()?.toLowerCase();
+    
     const ext = extMatch && ['jpg', 'jpeg', 'png', 'webp'].includes(extMatch) ? extMatch : 'jpg';
+
     const filePath = `profile-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
 
     const { error: uploadError } = await supabase.storage
+    
       .from('avatars')
       .upload(filePath, arrayBuffer, {
         contentType: `image/${ext === 'jpg' ? 'jpeg' : ext}`,
-        upsert: false,
+        upsert: true,
       });
 
     if (uploadError) {
