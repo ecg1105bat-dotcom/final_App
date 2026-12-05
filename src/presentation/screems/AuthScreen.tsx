@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
 
     primaryBtn: {
         flex: 1,
-        backgroundColor: 'pink',
+        backgroundColor: '#00A03B',
         borderRadius: 12,
         paddingVertical: 13,
         alignItems: 'center',
